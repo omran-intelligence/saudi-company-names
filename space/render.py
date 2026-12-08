@@ -1,13 +1,11 @@
-"""Saudi company name matcher: the Gradio demo published as a Hugging Face Space.
+"""Saudi company name matcher: the HTML shown by the demo page (index.html).
 
-The package is vendored next to this file by sync.sh, so the Space installs
-nothing but Gradio. Run locally with: python app.py
+Pure Python, no dependency. index.html runs this file and the vendored package
+in the visitor's browser with Pyodide, so the page needs no server.
 """
 from __future__ import annotations
 
 from html import escape
-
-import gradio as gr
 
 from saudi_company_names import DIFFERENT, QUESTION, SAME, compare, normalize
 
@@ -204,139 +202,3 @@ def _used_rows(present: set[str]) -> str:
 
 def run(a: str, b: str) -> tuple[str, str]:
     return verdict_html(a, b), forms_html(a, b)
-
-
-CSS = """
-:root {
-  --scn-same-bg: oklch(0.955 0.035 160); --scn-same-ink: oklch(0.36 0.08 160); --scn-same-line: oklch(0.82 0.07 160);
-  --scn-q-bg: oklch(0.965 0.045 85); --scn-q-ink: oklch(0.40 0.08 65); --scn-q-line: oklch(0.83 0.09 80);
-  --scn-diff-bg: oklch(0.965 0.004 250); --scn-diff-ink: oklch(0.30 0.01 250); --scn-diff-line: oklch(0.86 0.005 250);
-  --scn-match-bg: oklch(0.955 0.035 160);
-  --scn-muted: oklch(0.48 0.015 250);
-}
-.dark {
-  --scn-same-bg: oklch(0.29 0.045 160); --scn-same-ink: oklch(0.90 0.07 160); --scn-same-line: oklch(0.45 0.07 160);
-  --scn-q-bg: oklch(0.30 0.045 80); --scn-q-ink: oklch(0.92 0.08 85); --scn-q-line: oklch(0.50 0.08 80);
-  --scn-diff-bg: oklch(0.27 0.006 250); --scn-diff-ink: oklch(0.93 0.005 250); --scn-diff-line: oklch(0.42 0.008 250);
-  --scn-match-bg: oklch(0.29 0.045 160);
-  --scn-muted: oklch(0.76 0.012 250);
-}
-.gradio-container { max-width: 880px !important; margin: 0 auto !important; }
-.scn-html .html-container { padding: 0 !important; }
-.scn-title h1 { font-size: 1.75rem; font-weight: 650; margin: 0 0 0.35rem; text-wrap: balance; }
-.scn-title p { font-size: 1.0625rem; margin: 0; max-width: 62ch; color: var(--body-text-color); }
-.scn-names textarea { unicode-bidi: plaintext; text-align: start; font-size: 1.0625rem !important; }
-.scn-verdict { border: 1px solid; border-radius: 6px; padding: 1.1rem 1.25rem; }
-.scn-verdict p { margin: 0; }
-.scn-headline { font-size: 1.6rem; font-weight: 650; line-height: 1.2; text-wrap: balance; }
-.scn-reason { margin-top: 0.5rem !important; font-size: 1.0625rem; line-height: 1.55; max-width: 68ch; }
-.scn-code { margin-top: 0.75rem !important; font-size: 0.875rem; opacity: 0.85; }
-.scn-code code { font-size: 0.875rem; background: none; padding: 0; }
-.scn-key { font-weight: 600; overflow-wrap: anywhere; }
-.scn-same { background: var(--scn-same-bg); color: var(--scn-same-ink); border-color: var(--scn-same-line); }
-.scn-question { background: var(--scn-q-bg); color: var(--scn-q-ink); border-color: var(--scn-q-line); }
-.scn-different { background: var(--scn-diff-bg); color: var(--scn-diff-ink); border-color: var(--scn-diff-line); }
-.scn-empty { border-style: dashed; border-color: var(--border-color-primary); color: var(--body-text-color); }
-.scn-empty .scn-headline { font-size: 1.25rem; }
-.prose table.scn-forms { width: 100%; border-collapse: collapse; font-size: 0.9375rem; border: 0; margin: 0; }
-.prose .scn-forms th, .prose .scn-forms td { text-align: start; vertical-align: top; padding: 0.5rem 0.6rem;
-  border: 0; border-bottom: 1px solid var(--border-color-primary); overflow-wrap: break-word; background: none; }
-.prose .scn-forms tr { border: 0; }
-.scn-forms thead th { font-weight: 600; font-size: 0.875rem; }
-.scn-forms tbody th { font-weight: 500; width: 34%; }
-.scn-forms td[dir="rtl"] { text-align: right; font-size: 1.0625rem; }
-.prose .scn-forms .scn-row-match > * { background: var(--scn-match-bg); }
-.scn-match { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 0 0.4rem;
-  border-radius: 4px; border: 1px solid var(--scn-same-line); color: var(--scn-same-ink); background: var(--scn-same-bg); }
-.scn-none, .scn-muted { color: var(--scn-muted); }
-.scn-muted { font-size: 0.875rem; margin: 0.6rem 0 0; }
-.scn-notes { font-size: 0.9375rem; line-height: 1.55; }
-.scn-notes ul { margin: 0.25rem 0 0; padding-inline-start: 1.2rem; }
-.scn-notes li { margin: 0.2rem 0; }
-.scn-footer { font-size: 0.875rem; color: var(--scn-muted); border-top: 1px solid var(--border-color-primary);
-  padding-top: 0.75rem; margin-top: 0.5rem; }
-.scn-footer a { color: inherit; padding: 0; text-decoration: underline; text-underline-offset: 2px; }
-@media (max-width: 480px) {
-  .scn-title h1 { font-size: 1.45rem; }
-  .scn-headline { font-size: 1.35rem; }
-  .scn-verdict { padding: 0.9rem 1rem; }
-}
-@media (max-width: 560px) {
-  /* Each row becomes a label line over two columns, A and B. */
-  .prose .scn-forms thead { display: none; }
-  .prose .scn-forms tr { display: grid; grid-template-columns: 1fr 1fr; border: 0;
-    border-bottom: 1px solid var(--border-color-primary); }
-  .prose .scn-forms tbody th { grid-column: 1 / -1; width: auto; border: 0; padding-bottom: 0.1rem; }
-  .prose .scn-forms td { border: 0; }
-  .prose .scn-forms td::before { content: attr(data-col); display: block; font-size: 0.75rem;
-    color: var(--scn-muted); direction: ltr; text-align: start; }
-}
-"""
-
-THEME = gr.themes.Default(
-    primary_hue=gr.themes.colors.emerald,
-    neutral_hue=gr.themes.colors.slate,
-    radius_size=gr.themes.sizes.radius_sm,
-    font=["system-ui", "-apple-system", "Segoe UI", "Noto Sans Arabic", "Tahoma", "sans-serif"],
-    font_mono=["ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
-).set(
-    # Darker fill than the default so white button text stays readable (WCAG AA).
-    button_primary_background_fill="*primary_700",
-    button_primary_background_fill_hover="*primary_800",
-    button_primary_background_fill_dark="*primary_700",
-    button_primary_background_fill_hover_dark="*primary_600",
-)
-
-FIRST_A, FIRST_B = EXAMPLES[0][1], EXAMPLES[0][2]
-
-with gr.Blocks(title="Saudi company name matcher") as demo:
-    gr.HTML(
-        elem_classes="scn-html", value=
-        '<div class="scn-title"><h1>Saudi company name matcher</h1>'
-        "<p>Paste two spellings of a company name, in English or Arabic, to see whether "
-        "they point to the same company.</p></div>"
-    )
-    with gr.Row(equal_height=True):
-        name_a = gr.Textbox(label="Company name A", value=FIRST_A, placeholder="e.g. Al-Zubara Sons Co",
-                            max_lines=1, min_width=260, elem_classes="scn-names")
-        name_b = gr.Textbox(label="Company name B", value=FIRST_B, placeholder="e.g. شركة أفق الرمال",
-                            max_lines=1, min_width=260, elem_classes="scn-names")
-    button = gr.Button("Compare names", variant="primary")
-    verdict = gr.HTML(verdict_html(FIRST_A, FIRST_B), elem_classes="scn-html")
-    with gr.Accordion("How each name was read", open=False):
-        forms = gr.HTML(forms_html(FIRST_A, FIRST_B), elem_classes="scn-html")
-
-    gr.Examples(
-        examples=[[a, b] for _, a, b in EXAMPLES],
-        example_labels=[label for label, _, _ in EXAMPLES],
-        inputs=[name_a, name_b],
-        outputs=[verdict, forms],
-        fn=run,
-        run_on_click=True,
-        cache_examples=False,
-        label="Examples (all names invented)",
-    )
-
-    gr.HTML(
-        elem_classes="scn-html", value=
-        '<div class="scn-notes"><strong>Limits</strong><ul>'
-        "<li>It compares spelling only. A Latin name is never matched to its Arabic form "
-        "unless both spellings sit in the same box.</li>"
-        "<li>A shared core name is a lead, not proof. Check the website or the commercial "
-        "registration number.</li>"
-        "<li>The word lists (legal forms, industry words, spelling variants) are written for "
-        "Saudi and Gulf company names.</li>"
-        "</ul></div>"
-    )
-    gr.HTML(
-        elem_classes="scn-html", value=
-        f'<div class="scn-footer">Made by <a href="{SITE_URL}" target="_blank" rel="noopener">'
-        "Omran Intelligence</a>, Saudi real-estate data. The matcher is an MIT-licensed Python "
-        f'package: <a href="{REPO_URL}" target="_blank" rel="noopener">source on GitHub</a>.</div>'
-    )
-
-    for trigger in (button.click, name_a.submit, name_b.submit):
-        trigger(run, inputs=[name_a, name_b], outputs=[verdict, forms], show_progress="hidden")
-
-if __name__ == "__main__":
-    demo.launch(theme=THEME, css=CSS)

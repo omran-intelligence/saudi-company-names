@@ -1,23 +1,16 @@
-# Checks on the demo in space/app.py. Skipped when Gradio is not installed.
+# Checks on the HTML the demo page (space/index.html) renders through space/render.py.
 import sys
 import unittest
 from pathlib import Path
 
 SPACE = Path(__file__).resolve().parent.parent / "space"
 
-try:
-    import gradio  # noqa: F401
-except ImportError:
-    gradio = None
-
-
-@unittest.skipIf(gradio is None, "gradio not installed")
 class SpaceApp(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         sys.path.insert(0, str(SPACE))
-        import app
-        cls.app = app
+        import render
+        cls.app = render
 
     def test_name_with_no_letters(self):
         for a, b in [("-", "Foo Co"), ("—", "شركة أفق الرمال"), ("Foo Co", ";"), (",", "-")]:

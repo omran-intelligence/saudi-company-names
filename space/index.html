@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saudi company name matcher</title>
+<meta name="description" content="Paste two spellings of a Saudi or Gulf company name, in English or Arabic, and see whether they point to the same company. Free, runs in your browser.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Crect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%23107a5a%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+  <header class="intro">
+    <h1>Saudi company name matcher</h1>
+    <p>Paste two spellings of a company name, in English or Arabic, to see whether they point to the same company.</p>
+  </header>
+
+  <form class="names" id="form" autocomplete="off">
+    <label class="field">
+      <span>Company name A</span>
+      <input id="a" name="a" dir="auto" spellcheck="false" placeholder="e.g. Al-Zubara Sons Co">
+    </label>
+    <label class="field">
+      <span>Company name B</span>
+      <input id="b" name="b" dir="auto" spellcheck="false" placeholder="e.g. شركة أفق الرمال">
+    </label>
+  </form>
+
+  <section id="verdict" aria-live="polite">
+    <div class="scn-verdict scn-empty" role="status">
+      <p class="scn-headline">Loading the matcher</p>
+      <p class="scn-reason">It runs in your browser, so the first load takes a few seconds. The names you type are not sent anywhere.</p>
+    </div>
+  </section>
+
+  <section class="examples" aria-labelledby="ex-title">
+    <h2 id="ex-title">Examples <span>(all names invented)</span></h2>
+    <div id="examples" class="chips"></div>
+  </section>
+
+  <details class="forms">
+    <summary>How each name was read</summary>
+    <div id="forms"><p class="scn-muted">The normalised forms appear here once both names are filled in.</p></div>
+  </details>
+
+
+  <section class="notes">
+    <h2>Limits</h2>
+    <ul>
+      <li>It compares spelling only. A Latin name is never matched to its Arabic form unless both spellings sit in the same box.</li>
+      <li>A shared core name is a lead, not proof. Check the website or the commercial registration number.</li>
+      <li>The word lists (legal forms, industry words, spelling variants) are written for Saudi and Gulf company names.</li>
+    </ul>
+  </section>
+
+  <footer class="foot">
+    Made by <a href="https://omranintelligence.com/data/" target="_blank" rel="noopener">Omran Intelligence</a>, Saudi real-estate data.
+    The matcher is an MIT-licensed Python package: <a href="https://github.com/omran-intelligence/saudi-company-names" target="_blank" rel="noopener">source on GitHub</a>.
+  </footer>
+</main>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js" integrity="sha384-VR47TfKeAmT7vMej7bwOVg0tHTQLLGMSIpsXtFMCZG5OpKZSIXoSLtGY//qHcxc6" crossorigin="anonymous"></script>
+<script src="main.js"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy the package into the Space bundle, so the Space installs nothing but Gradio.
+# Copy the package into the Space bundle: index.html loads it in the browser with Pyodide.
 # Run after any change under src/saudi_company_names/.
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"

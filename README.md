@@ -17,7 +17,7 @@ compare("Qamar Nakheel Development", "Sahra Bayt Development")
 # 'different'
 ```
 
-All company names in this README, the tests and the demo are invented.
+All company names in this README, the tests and the demo are invented. [Try the demo in your browser](https://huggingface.co/spaces/omran-intelligence/saudi-company-names).
 
 ![The demo comparing Qamar Nakheel Real Estate with Qamar Nakheel Development: possibly the same, check another clue](docs/demo.png)
 
@@ -81,12 +81,9 @@ The key functions are exported too, for blocking or joining large tables: `name_
 
 ## Demo
 
-`space/` holds a small Gradio app, the one meant for a Hugging Face Space. It shows the answer, the reason in plain words, and every key side by side.
+Try it in your browser: https://huggingface.co/spaces/omran-intelligence/saudi-company-names . It shows the answer, the reason in plain words, and every key side by side. It runs this package in the browser with Pyodide, so nothing you type is sent to a server.
 
-```
-pip install -r space/requirements.txt
-python space/app.py
-```
+The page lives in `space/` (a static Hugging Face Space). To run it locally: `python3 -m http.server -d space`, then open http://localhost:8000.
 
 The Space ships its own copy of the package. After changing anything under `src/`, run `space/sync.sh`; a test fails while the copy is out of date.
 
