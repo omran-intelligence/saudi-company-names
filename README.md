@@ -36,7 +36,9 @@ compare("Ofoq Al Rimal Co (شركة أفق الرمال)", "شركة أفق ال
 # 'same'
 ```
 
-"Establishment", "Sons", "Group" and "Holding" are not treated as legal forms: an establishment and a company are two registrations, and a holding is not its subsidiary. So `compare("Sahra Bayt Est", "Sahra Bayt Co")` returns `'question'`.
+In Latin script, "Establishment", "Sons", "Group" and "Holding" are not treated as legal forms: an establishment and a company are two registrations, and a holding is not its subsidiary. So `compare("Sahra Bayt Est", "Sahra Bayt Co")` returns `'question'`.
+
+Arabic works differently. مؤسسة (establishment) and مجموعة (group) are dropped like شركة, so they do not separate two names: `compare("مؤسسة أفق الرمال", "شركة أفق الرمال")` returns `'same'`.
 
 ## What gets evened out
 

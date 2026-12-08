@@ -65,10 +65,27 @@ def _scripts(n: dict) -> set[str]:
     return {s for s in ("latin", "arabic") if n[s]}
 
 
+def _no_letters(na: dict, nb: dict) -> str | None:
+    """'Name A', 'Name B' or 'Neither name' when normalize() kept no letters, else None."""
+    a_empty, b_empty = not _scripts(na), not _scripts(nb)
+    if a_empty and b_empty:
+        return "Neither name"
+    if a_empty:
+        return "Name A"
+    if b_empty:
+        return "Name B"
+    return None
+
+
 def explain(a: str, b: str) -> tuple[str, str, str]:
     """(verdict, headline, one-sentence reason), read off the real normalize() keys."""
     na, nb = normalize(a), normalize(b)
     verdict = compare(a, b)
+    empty = _no_letters(na, nb)
+    if empty:
+        return (verdict, f"{empty} has no letters to compare",
+                "Only punctuation or symbols are left once the name is cleaned up. "
+                "Type a company name in Latin letters or Arabic.")
 
     def eq(field: str) -> bool:
         return bool(na[field]) and na[field] == nb[field]
@@ -123,13 +140,21 @@ def explain(a: str, b: str) -> tuple[str, str, str]:
     return verdict, HEADLINES[DIFFERENT], " ".join(parts)
 
 
+def _filled(a: str, b: str) -> bool:
+    return bool((a or "").strip()) and bool((b or "").strip())
+
+
 def verdict_html(a: str, b: str) -> str:
-    if not (a or "").strip() or not (b or "").strip():
+    if not _filled(a, b):
         return ('<div class="scn-verdict scn-empty" role="status">'
                 '<p class="scn-headline">Add two names to compare</p>'
                 '<p class="scn-reason">Type or paste a company name in each box, in English '
                 'or Arabic, or pick an example below.</p></div>')
     verdict, headline, reason = explain(a, b)
+    if _no_letters(normalize(a), normalize(b)):
+        return ('<div class="scn-verdict scn-empty" role="status">'
+                f'<p class="scn-headline">{escape(headline)}</p>'
+                f'<p class="scn-reason">{reason}</p></div>')
     return (f'<div class="scn-verdict scn-{verdict}" role="status">'
             f'<p class="scn-headline">{escape(headline)}</p>'
             f'<p class="scn-reason">{reason}</p>'
@@ -146,10 +171,12 @@ def _cell(value: str | None, script: str, col: str) -> str:
 
 
 def forms_html(a: str, b: str) -> str:
-    if not (a or "").strip() or not (b or "").strip():
+    if not _filled(a, b):
         return '<p class="scn-muted">The normalised forms appear here once both names are filled in.</p>'
     na, nb = normalize(a), normalize(b)
     present = _scripts(na) | _scripts(nb)
+    if not present:
+        return '<p class="scn-muted">Neither name has letters left once it is cleaned up.</p>'
     rows = []
     for field, label, script in FORM_ROWS:
         if script not in present:
@@ -161,8 +188,18 @@ def forms_html(a: str, b: str) -> str:
     return ('<table class="scn-forms"><thead><tr><th scope="col"></th>'
             '<th scope="col">Name A</th><th scope="col">Name B</th></tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table>'
-            '<p class="scn-muted">The verdict uses the bottom three keys of each script, from '
-            'strictest to loosest. A match on a core name alone is only a lead.</p>')
+            f'<p class="scn-muted">The verdict reads {_used_rows(present)}. '
+            'A match on a core name alone is only a lead.</p>')
+
+
+def _used_rows(present: set[str]) -> str:
+    """Which table rows compare() reads, in words, for the scripts on screen."""
+    parts = []
+    if "latin" in present:
+        parts.append("the last three Latin rows")
+    if "arabic" in present:
+        parts.append("the last two Arabic rows")
+    return " and ".join(parts)
 
 
 def run(a: str, b: str) -> tuple[str, str]:
@@ -195,7 +232,7 @@ CSS = """
 .scn-reason { margin-top: 0.5rem !important; font-size: 1.0625rem; line-height: 1.55; max-width: 68ch; }
 .scn-code { margin-top: 0.75rem !important; font-size: 0.875rem; opacity: 0.85; }
 .scn-code code { font-size: 0.875rem; background: none; padding: 0; }
-.scn-key { font-weight: 600; white-space: nowrap; }
+.scn-key { font-weight: 600; overflow-wrap: anywhere; }
 .scn-same { background: var(--scn-same-bg); color: var(--scn-same-ink); border-color: var(--scn-same-line); }
 .scn-question { background: var(--scn-q-bg); color: var(--scn-q-ink); border-color: var(--scn-q-line); }
 .scn-different { background: var(--scn-diff-bg); color: var(--scn-diff-ink); border-color: var(--scn-diff-line); }
