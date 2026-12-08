@@ -71,7 +71,7 @@ TRANSLIT = {
     "othman": "uthman", "osman": "uthman",
     "makkah": "mecca", "madina": "madinah", "medina": "madinah",
     "jiddah": "jeddah", "jedda": "jeddah",
-    "daar": "dar", "altahaluf": "tahaluf",
+    "daar": "dar",
     # Legal forms written long and short.
     "co": "company", "cos": "company", "corp": "corporation",
     "ltd": "limited", "intl": "international", "int": "international",
