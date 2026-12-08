@@ -1,37 +1,92 @@
 # saudi-company-names
 
-Normalise and compare Saudi and Gulf company names, written in Latin or Arabic script.
-Pure Python, standard library only.
+Tell whether two spellings of a Saudi or Gulf company name point to the same company. Names can be in Latin or Arabic script. Pure Python, standard library only, MIT.
 
-The same company is written many ways: `Al-Zubara Sons Co`, `Alzubara Sons Company LLC`,
-`شركة أفق الرمال للتطوير العقاري ذات مسؤولية محدودة`. This package builds keys that let
-those spellings find each other, without merging companies that only look alike.
-
-## Usage
-
-```python
-from saudi_company_names import normalize, compare
-
-normalize("Ofoq Al Rimal Co (شركة أفق الرمال)")
-# {'latin': 'Ofoq Al Rimal Co', 'arabic': 'شركة أفق الرمال', 'latin_full': ..., 'arabic_core': ...}
-
-compare("Al-Zubara Sons Co", "Alzubara Sons Company LLC")        # 'same'
-compare("Qamar Nakheel Real Estate", "Qamar Nakheel Development")  # 'question'
-compare("Qamar Nakheel Development", "Sahra Bayt Development")    # 'different'
+```
+pip install "git+https://github.com/omran-intelligence/saudi-company-names"
 ```
 
-### Verdicts
+```python
+from saudi_company_names import compare
 
-- **same**: the full key, or the key with only the legal form (Co, LLC, PJSC, مساهمة مقفلة...) removed, is identical.
-- **question**: only the core key matches, once industry words (Real Estate, Development,
-  Holding, للتطوير العقاري...) are removed. Sharing a core key is never proof: check other
-  evidence such as a website or a registration number.
-- **different**: nothing matches. A Latin name and an Arabic name are not compared by spelling,
-  so they always come out `different`.
+compare("Al-Zubara Sons Co", "Alzubara Sons Company LLC")
+# 'same'
+compare("Qamar Nakheel Real Estate", "Qamar Nakheel Development")
+# 'question'
+compare("Qamar Nakheel Development", "Sahra Bayt Development")
+# 'different'
+```
 
-Lower-level functions are exported too: `name_key_full`, `name_key_legal`, `name_key_core`,
-`arabic_key_full`, `arabic_key_core`, `arabic_trade_name`, and the word lists
-`LEGAL_FORMS`, `SUFFIXWORDS`, `AR_LEGAL_WORDS`.
+All company names in this README, the tests and the demo are invented.
+
+![The demo comparing Qamar Nakheel Real Estate with Qamar Nakheel Development: possibly the same, check another clue](docs/demo.png)
+
+## The three answers
+
+| `compare()` returns | When | What to do |
+|---|---|---|
+| `'same'` | The names match word for word once spelling is evened out, or once only the legal form (Co, LLC, PJSC, ذات مسؤولية محدودة...) is set aside. | Treat them as one company. |
+| `'question'` | Only the core name matches, after industry words (Real Estate, Development, Holding, للتطوير العقاري...) are also removed. | Check another clue, such as the website or the commercial registration number. Different companies often share a core name. |
+| `'different'` | Nothing matches, or the two names share no script. | Treat them as two names. |
+
+A Latin name and an Arabic name are never compared to each other, so `compare("Ofoq Al Rimal Co", "شركة أفق الرمال")` returns `'different'`. If a record holds both spellings, pass them in one string and each script is matched on its own:
+
+```python
+compare("Ofoq Al Rimal Co (شركة أفق الرمال)", "شركة أفق الرمال")
+# 'same'
+```
+
+"Establishment", "Sons", "Group" and "Holding" are not treated as legal forms: an establishment and a company are two registrations, and a holding is not its subsidiary. So `compare("Sahra Bayt Est", "Sahra Bayt Co")` returns `'question'`.
+
+## What gets evened out
+
+Latin script:
+
+- case, accents and punctuation; `&` is read as `and`
+- the article: `Al-Zubara`, `Al Zubara` and `Alzubara` give the same key
+- common spellings of the same Arabic word: `Mohamed`, `Muhammad` and `Mohd`; `Abdul` and `Abd`; `Bin`, `Ben` and `Ibn`; `Co` and `Company`
+- initials written apart (`Q N D Holding` and `QND Holding`), and a trailing acronym in brackets (`Qamar Nakheel Holding (QNH)`)
+
+Arabic script:
+
+- the forms of alef (أ إ آ), alef maqsura and ta marbuta, short vowel marks and tatweel
+- Eastern Arabic digits, written as Western digits. Numbers are kept, so `86` and `87` stay two names
+- words like شركة and مجموعة, and legal tails such as شركة مساهمة مقفلة
+- a name that a register printed twice, folded back to one
+
+## See every key
+
+`normalize()` returns each form the comparison uses:
+
+```python
+from saudi_company_names import normalize
+
+normalize("Ofoq Al Rimal Co (شركة أفق الرمال)")
+# {'input': 'Ofoq Al Rimal Co (شركة أفق الرمال)', 'latin': 'Ofoq Al Rimal Co', 'arabic': 'شركة أفق الرمال',
+#  'latin_full': 'ofoq alrimal company', 'latin_legal': 'ofoq alrimal', 'latin_core': 'ofoq alrimal',
+#  'arabic_trade_name': 'شركة أفق الرمال', 'arabic_full': 'افق الرمال', 'arabic_core': 'افق الرمال'}
+```
+
+`compare()` returns `'same'` when `latin_full`, `latin_legal` or `arabic_full` are equal, and `'question'` when only `latin_core` or `arabic_core` are. An empty key never matches.
+
+The key functions are exported too, for blocking or joining large tables: `name_key_full`, `name_key_legal`, `name_key_core`, `arabic_key_full`, `arabic_key_core`, `arabic_trade_name`, and the word lists `LEGAL_FORMS`, `SUFFIXWORDS`, `AR_LEGAL_WORDS`.
+
+## Limits
+
+- It compares spelling. It does not transliterate, translate or look anything up in a company register.
+- The word lists are written for Saudi and Gulf company names. A legal form or industry word that is not on them stays part of the name.
+- A `'question'` is a lead, not an answer. Stripping industry words is what makes `Qamar Nakheel Real Estate` and `Qamar Nakheel Development` meet, and they may well be two companies.
+
+## Demo
+
+`space/` holds a small Gradio app, the one meant for a Hugging Face Space. It shows the answer, the reason in plain words, and every key side by side.
+
+```
+pip install -r space/requirements.txt
+python space/app.py
+```
+
+The Space ships its own copy of the package. After changing anything under `src/`, run `space/sync.sh`; a test fails while the copy is out of date.
 
 ## Tests
 
@@ -39,12 +94,8 @@ Lower-level functions are exported too: `name_key_full`, `name_key_legal`, `name
 PYTHONPATH=src python -m unittest discover tests
 ```
 
-## Demo
-
-`app.py` is a small Gradio interface (`pip install -r requirements.txt && python app.py`).
-
 ## Licence
 
 MIT. See `LICENSE`.
 
-Built by Omran Intelligence (https://omranintelligence.com), Saudi real-estate data.
+Made by [Omran Intelligence](https://omranintelligence.com/data/), which tracks Saudi real-estate developers and projects.
